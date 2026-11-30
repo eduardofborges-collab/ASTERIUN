@@ -1,7 +1,7 @@
 {
   "name": "asteriun",
   "version": "1.0.0",
-  "description": "",
+  "description": "Primeira base funcional da loja ASTERION PERIPHERALS.",
   "homepage": "https://github.com/eduardofborges-collab/ASTERIUN#readme",
   "bugs": {
     "url": "https://github.com/eduardofborges-collab/ASTERIUN/issues"
@@ -11,13 +11,25 @@
     "url": "git+https://github.com/eduardofborges-collab/ASTERIUN.git"
   },
   "license": "ISC",
-  "author": "TENSOR",
+  "author": "",
   "type": "commonjs",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "middleware": "^1.0.0",
+    "sequelize": "^6.37.8",
+    "sqlite3": "^6.0.1"
   }
 }

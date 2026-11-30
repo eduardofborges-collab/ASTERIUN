@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | ASTERION</title><link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  <main class="account-page section">
+    <span class="eyebrow">ÁREA DO CLIENTE</span>
+    <h1>Olá, <em><%= user.name %></em>.</h1>
+    <p>Você está autenticado na ASTERION PERIPHERALS.</p>
+    <div class="account-card"><span>Seu e-mail</span><strong><%= user.email %></strong><span>Perfil</span><strong><%= user.role === 'admin' ? 'Administrador' : 'Cliente' %></strong></div>
+    <form action="/auth/logout" method="POST"><button class="button" type="submit">Sair da conta</button></form>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

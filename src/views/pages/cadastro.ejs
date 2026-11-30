@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | ASTERION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+  <%- include('../partials/header') %>
+  <main class="auth-layout">
+    <section class="auth-aside">
+      <span class="eyebrow">JOIN THE EXPERIENCE</span>
+      <h1>Precisão em cada<br><em>possibilidade.</em></h1>
+      <p>Crie sua conta e descubra uma nova perspectiva em tecnologia.</p>
+      <div class="aside-decoration">A<span>/</span>P</div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-form-wrap">
+        <span class="eyebrow">CRIE SUA CONTA</span>
+        <h2>Faça parte.</h2>
+        <p class="form-subtitle">Preencha os dados para começar.</p>
+        <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+        <form action="/auth/cadastro" method="POST" class="auth-form" id="registerForm">
+          <label for="name">Nome completo</label>
+          <input id="name" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required value="<%= values.name || '' %>" placeholder="Como podemos chamar você?">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="150" required value="<%= values.email || '' %>" placeholder="seu@email.com">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Mínimo de 8 caracteres">
+          <small class="input-hint">Utilize pelo menos 8 caracteres.</small>
+          <label for="confirmPassword">Confirmar senha</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Digite a senha novamente">
+          <button class="button button-full" type="submit">Criar minha conta <span>→</span></button>
+        </form>
+        <p class="auth-switch">Já possui uma conta? <a href="/login">Fazer login</a></p>
+        <a href="/" class="back-link">← Voltar para a página inicial</a>
+      </div>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+  <script src="/js/auth.js" defer></script>
+</body>
+</html>

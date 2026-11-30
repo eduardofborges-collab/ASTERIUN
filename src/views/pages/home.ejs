@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ASTERION PERIPHERALS - tecnologia, precisão e performance.">
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow"><span class="eyebrow-line"></span> ENGINEERED FOR EXCELLENCE</span>
+        <h1>O próximo nível<br>da <em>performance.</em></h1>
+        <p>Periféricos selecionados para quem exige precisão, desempenho e uma experiência extraordinária em cada detalhe.</p>
+        <div class="hero-actions">
+          <a class="button" href="#colecao">Explorar coleção <span>↗</span></a>
+          <a class="link-arrow" href="/cadastro">Faça parte da ASTERION <span>→</span></a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>01</strong><span>Precisão</span></div>
+          <div><strong>02</strong><span>Performance</span></div>
+          <div><strong>03</strong><span>Exclusividade</span></div>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="art-glow"></div>
+        <div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
+        <div class="hero-product">
+          <div class="product-top">A / P</div>
+          <div class="keyboard">
+            <% for (let i = 0; i < 5; i++) { %>
+              <div class="key-row">
+                <% for (let j = 0; j < 7; j++) { %><span class="key"></span><% } %>
+              </div>
+            <% } %>
+          </div>
+          <div class="product-caption">ASTERION / MK–01</div>
+        </div>
+        <span class="art-index">COLLECTION — 001</span>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <span>TECNOLOGIA COM PROPÓSITO</span><i></i><span>DESIGN REFINADO</span><i></i><span>PERFORMANCE SEM COMPROMISSO</span>
+    </section>
+
+    <section class="collection section" id="colecao">
+      <div class="section-heading">
+        <div><span class="eyebrow">CURADORIA ASTERION</span><h2>Feito para ir <em>além.</em></h2></div>
+        <span class="section-note">UMA NOVA EXPERIÊNCIA<br>COMEÇA NOS DETALHES.</span>
+      </div>
+      <div class="category-grid">
+        <article class="category-card category-keyboard"><span class="category-number">01 / INPUT</span><div class="category-visual keyboard-visual"></div><h3>Teclados</h3><p>Precisão em cada toque.</p><span class="category-arrow">↗</span></article>
+        <article class="category-card category-mouse"><span class="category-number">02 / CONTROL</span><div class="category-visual mouse-visual"></div><h3>Mouses</h3><p>Controle absoluto.</p><span class="category-arrow">↗</span></article>
+        <article class="category-card category-audio"><span class="category-number">03 / SOUND</span><div class="category-visual audio-visual"></div><h3>Headsets</h3><p>Imersão sem limites.</p><span class="category-arrow">↗</span></article>
+      </div>
+    </section>
+
+    <section class="manifesto" id="sobre">
+      <span class="eyebrow">A FILOSOFIA ASTERION</span>
+      <h2>Não é apenas tecnologia.<br>É a <em>forma de alcançar</em><br>o extraordinário.</h2>
+      <p>Selecionamos tecnologia que combina engenharia, estética e propósito. Cada detalhe importa.</p>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

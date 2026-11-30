@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | ASTERION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+  <%- include('../partials/header') %>
+  <main class="auth-layout">
+    <section class="auth-aside">
+      <span class="eyebrow">WELCOME BACK</span>
+      <h1>O seu universo.<br><em>Seu desempenho.</em></h1>
+      <p>Acesse sua conta e continue sua experiência ASTERION.</p>
+      <div class="aside-decoration">A<span>/</span>P</div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-form-wrap">
+        <span class="eyebrow">ÁREA DO CLIENTE</span>
+        <h2>Bem-vindo de volta.</h2>
+        <p class="form-subtitle">Entre com suas credenciais para continuar.</p>
+        <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+        <% if (typeof queryRegistered !== 'undefined' && queryRegistered) { %><div class="alert alert-success">Cadastro realizado! Faça login para continuar.</div><% } %>
+        <form action="/auth/login" method="POST" class="auth-form">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="150" required value="<%= values.email || '' %>" placeholder="seu@email.com">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
+          <button class="button button-full" type="submit">Entrar na minha conta <span>→</span></button>
+        </form>
+        <p class="auth-switch">Ainda não tem uma conta? <a href="/cadastro">Criar conta</a></p>
+        <a href="/" class="back-link">← Voltar para a página inicial</a>
+      </div>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+  <script src="/js/auth.js" defer></script>
+</body>
+</html>

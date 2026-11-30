@@ -1,0 +1,22 @@
+<header class="site-header">
+  <a class="brand" href="/">
+    <span class="brand-mark">A</span>
+    <span>ASTERION <small>PERIPHERALS</small></span>
+  </a>
+  <nav class="main-nav">
+    <a href="/">Início</a>
+    <a href="#colecao">Coleção</a>
+    <a href="#sobre">Sobre</a>
+  </nav>
+  <div class="header-actions">
+    <% if (currentUser) { %>
+      <a class="nav-account" href="/conta">Minha conta</a>
+      <form action="/auth/logout" method="POST" class="logout-form">
+        <button class="text-button" type="submit">Sair</button>
+      </form>
+    <% } else { %>
+      <a class="nav-account" href="/login">Entrar</a>
+      <a class="button button-small" href="/cadastro">Criar conta</a>
+    <% } %>
+  </div>
+</header>
