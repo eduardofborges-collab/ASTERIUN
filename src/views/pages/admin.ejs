@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="account-page section">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;">
+      <div>
+        <span class="eyebrow" style="color:var(--amber);"><span class="eyebrow-line" style="background:var(--amber);"></span>CENTRAL OPERACIONAL ASTERION</span>
+        <h1>Painel <em>Administrativo.</em></h1>
+        <p style="color:var(--muted); margin:0;">Controle o estoque do catálogo e atualize o rastreamento logístico dos pacotes.</p>
+      </div>
+      <a href="/conta" class="button button-secondary button-small">Voltar para Minha Conta</a>
+    </div>
+
+    <% if (msg) { %><div class="alert alert-success"><%= msg %></div><% } %>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <!-- Cadastrar Novo Produto no Catálogo -->
+    <div class="account-card" style="max-width:none; margin-top:32px; border-top-color:var(--primary);">
+      <span class="eyebrow">01 / ADICIONAR AO ESTOQUE OFICIAL</span>
+      <h3 style="margin:6px 0 14px; font-family:var(--display);">Cadastrar Novo Periférico / Hardware</h3>
+
+      <form action="/admin/produtos" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; align-items:end;">
+        <div class="auth-form">
+          <label for="name">Nome do Produto</label>
+          <input id="name" name="name" type="text" required placeholder="Ex: Placa de Vídeo RTX 4060 Ti">
+        </div>
+        <div class="auth-form">
+          <label for="category">Categoria</label>
+          <select id="category" name="category" style="height:46px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; color:var(--text); padding:0 12px;">
+            <option value="Teclados">Teclados</option>
+            <option value="Mouses">Mouses</option>
+            <option value="Áudio">Áudio</option>
+            <option value="Mousepads">Mousepads</option>
+            <option value="Hardware">Hardware</option>
+            <option value="Acessórios">Acessórios</option>
+          </select>
+        </div>
+        <div class="auth-form">
+          <label for="price">Preço (R$)</label>
+          <input id="price" name="price" type="number" step="0.01" min="1" required placeholder="499.90">
+        </div>
+        <div class="auth-form">
+          <label for="weightGrams">Peso (gramas)</label>
+          <input id="weightGrams" name="weightGrams" type="number" min="10" required value="500">
+        </div>
+        <div class="auth-form">
+          <label for="stock">Estoque Inicial</label>
+          <input id="stock" name="stock" type="number" min="0" required value="10">
+        </div>
+        <div class="auth-form" style="grid-column:1 / -1;">
+          <label for="description">Especificações / Descrição curta</label>
+          <input id="description" name="description" type="text" placeholder="Ex: 8GB GDDR6, Dual Fan, PCIe 4.0">
+        </div>
+        <div>
+          <button type="submit" class="button" style="width:100%;">Cadastrar Produto +</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Gerenciar Rastreio de Envios (Estilo Sedex) -->
+    <div class="account-card" style="max-width:none; margin-top:32px; border-top-color:var(--secondary);">
+      <span class="eyebrow">02 / LOGÍSTICA & EXPEDIÇÃO</span>
+      <h3 style="margin:6px 0 14px; font-family:var(--display);">Atualizar Status dos Pacotes (<%= shipments.length %>)</h3>
+
+      <% if (shipments.length === 0) { %>
+        <p style="color:var(--muted);">Nenhum pacote despachado pelos clientes ainda.</p>
+      <% } else { %>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--line); color:var(--muted);">
+                <th style="padding:12px;">Código</th>
+                <th style="padding:12px;">Modalidade / Peso</th>
+                <th style="padding:12px;">Destino</th>
+                <th style="padding:12px;">Status Atual</th>
+                <th style="padding:12px;">Alterar Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% shipments.forEach(s => { %>
+                <tr style="border-bottom:1px solid var(--line);">
+                  <td style="padding:12px;"><strong style="color:var(--secondary);"><%= s.trackingCode %></strong></td>
+                  <td style="padding:12px;"><%= s.serviceType %> (<%= s.totalWeightGrams %>g)</td>
+                  <td style="padding:12px; color:var(--muted);"><%= s.destinationAddress %></td>
+                  <td style="padding:12px;"><span class="badge <%= s.status === 'Entregue' ? 'badge-delivered' : 'badge-shipped' %>"><%= s.status %></span></td>
+                  <td style="padding:12px;">
+                    <form action="/admin/envios/status" method="POST" style="display:flex; gap:8px;">
+                      <input type="hidden" name="shipmentId" value="<%= s.id %>">
+                      <select name="status" style="height:36px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; color:var(--text); padding:0 8px; font-size:12px;">
+                        <option value="Preparando Pacote" <%= s.status === 'Preparando Pacote' ? 'selected' : '' %>>Preparando Pacote</option>
+                        <option value="Em Trânsito" <%= s.status === 'Em Trânsito' ? 'selected' : '' %>>Em Trânsito</option>
+                        <option value="Saiu para Entrega" <%= s.status === 'Saiu para Entrega' ? 'selected' : '' %>>Saiu para Entrega</option>
+                        <option value="Entregue" <%= s.status === 'Entregue' ? 'selected' : '' %>>Entregue</option>
+                      </select>
+                      <button type="submit" class="button button-small">Salvar</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Usuários Cadastrados -->
+    <div class="account-card" style="max-width:none; margin-top:32px; border-top-color:var(--amber);">
+      <span class="eyebrow">03 / CONTAS & PERMISSÕES</span>
+      <h3 style="margin:6px 0 14px; font-family:var(--display);">Usuários da Plataforma (<%= users.length %>)</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--line); color:var(--muted);">
+              <th style="padding:12px;">Nome</th>
+              <th style="padding:12px;">E-mail</th>
+              <th style="padding:12px;">Perfil</th>
+              <th style="padding:12px;">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(u => { %>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px;"><strong><%= u.name %></strong></td>
+                <td style="padding:12px; color:var(--muted);"><%= u.email %></td>
+                <td style="padding:12px;"><span class="badge <%= u.role === 'admin' ? 'badge-warehouse' : 'badge-shipped' %>"><%= u.role %></span></td>
+                <td style="padding:12px;">
+                  <% if (u.id !== user.id) { %>
+                    <form action="/admin/usuarios/role" method="POST">
+                      <input type="hidden" name="userId" value="<%= u.id %>">
+                      <button type="submit" class="button button-secondary button-small">Alternar Admin/Cliente</button>
+                    </form>
+                  <% } else { %>
+                    <span style="font-size:11px; color:var(--muted);">Você</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

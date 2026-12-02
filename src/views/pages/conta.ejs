@@ -2,17 +2,177 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %> | ASTERION</title><link rel="stylesheet" href="/css/style.css">
+  <title><%= title %> | ASTERION</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <%- include('../partials/header') %>
+
   <main class="account-page section">
-    <span class="eyebrow">ÁREA DO CLIENTE</span>
-    <h1>Olá, <em><%= user.name %></em>.</h1>
-    <p>Você está autenticado na ASTERION PERIPHERALS.</p>
-    <div class="account-card"><span>Seu e-mail</span><strong><%= user.email %></strong><span>Perfil</span><strong><%= user.role === 'admin' ? 'Administrador' : 'Cliente' %></strong></div>
-    <form action="/auth/logout" method="POST"><button class="button" type="submit">Sair da conta</button></form>
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-line"></span>WAREHOUSE & EXPRESS HUB</span>
+        <h1>Olá, <em><%= user.name %></em>.</h1>
+        <p style="color:var(--muted); margin:0;">Gerencie seus periféricos no armazém, solicite importações e despache via ASTERION Express.</p>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <a href="/rastreio" class="button button-secondary button-small">Rastrear Código</a>
+        <form action="/auth/logout" method="POST"><button class="button button-small" type="submit">Sair da conta</button></form>
+      </div>
+    </div>
+
+    <% if (msg) { %><div class="alert alert-success"><%= msg %></div><% } %>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <!-- KPIs do Armazém -->
+    <div class="account-grid">
+      <div class="account-card" style="margin:0; max-width:none;">
+        <span>Itens no Armazém</span>
+        <strong style="font-size:28px; color:var(--amber);"><%= itemsInWarehouse.length %> un.</strong>
+        <small style="color:var(--muted);">Prontos para consolidação</small>
+      </div>
+      <div class="account-card" style="margin:0; max-width:none; border-top-color:var(--primary);">
+        <span>Peso Total Armazenado</span>
+        <strong style="font-size:28px; color:var(--primary);"><%= totalWeightGrams %> g</strong>
+        <small style="color:var(--muted);"><%= (totalWeightGrams / 1000).toFixed(2) %> kg acumulados</small>
+      </div>
+      <div class="account-card" style="margin:0; max-width:none; border-top-color:var(--secondary);">
+        <span>Pacotes Enviados</span>
+        <strong style="font-size:28px; color:var(--secondary);"><%= shipments.length %></strong>
+        <small style="color:var(--muted);">Conta: <%= user.email %></small>
+      </div>
+    </div>
+
+    <!-- Duas formas de adicionar itens ao Armazém (CSSBuy Style) -->
+    <div class="account-grid" style="margin-top:32px;">
+      <!-- 1. Estoque Oficial ASTERION -->
+      <div class="account-card" style="margin:0; max-width:none;">
+        <span class="eyebrow" style="margin-bottom:6px;">01 / ESTOQUE PRONTA-ENTREGA</span>
+        <h3 style="margin:0 0 12px; font-family:var(--display);">Comprar Periférico do Catálogo</h3>
+        <form action="/conta/comprar-estoque" method="POST" class="auth-form">
+          <label for="productId">Selecione o Hardware / Periférico</label>
+          <select id="productId" name="productId" required style="height:46px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; color:var(--text); padding:0 12px; font-family:var(--font);">
+            <% products.forEach(p => { %>
+              <option value="<%= p.id %>" <%= p.stock < 1 ? 'disabled' : '' %>>
+                <%= p.name %> — R$ <%= Number(p.price).toFixed(2) %> (<%= p.weightGrams %>g) [<%= p.stock %> disp.]
+              </option>
+            <% }) %>
+          </select>
+          <button class="button button-full" type="submit">Adicionar ao Meu Armazém +</button>
+        </form>
+      </div>
+
+      <!-- 2. Importação por Link Externo -->
+      <div class="account-card" style="margin:0; max-width:none; border-top-color:var(--amber);">
+        <span class="eyebrow" style="margin-bottom:6px; color:var(--amber);">02 / REDIRECIONAMENTO & COMPRA ASSISTIDA</span>
+        <h3 style="margin:0 0 12px; font-family:var(--display);">Importar por Link (AliExpress / Taobao)</h3>
+        <form action="/conta/importar-link" method="POST" class="auth-form">
+          <label for="itemName">Nome do Produto / Peça</label>
+          <input id="itemName" name="itemName" type="text" required placeholder="Ex: Wooting 60HE+ ou RTX 4070 Super">
+          <label for="sourceUrl">Link do Anúncio (opcional)</label>
+          <input id="sourceUrl" name="sourceUrl" type="url" placeholder="https://...">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+              <label for="pricePaid">Valor (R$)</label>
+              <input id="pricePaid" name="pricePaid" type="number" step="0.01" min="0" placeholder="350.00">
+            </div>
+            <div>
+              <label for="weightGrams">Peso Estimado (g)</label>
+              <input id="weightGrams" name="weightGrams" type="number" min="50" value="450" required>
+            </div>
+          </div>
+          <button class="button button-secondary button-full" type="submit">Enviar para Armazém ASTERION</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Meu Armazém + Despacho Sedex -->
+    <div class="account-card" style="max-width:none; margin-top:32px; border-top-color:var(--primary);">
+      <span class="eyebrow">03 / MEU ARMAZÉM (SELECIONE PARA DESPACHAR)</span>
+      <h3 style="margin:6px 0 16px; font-family:var(--display);">Itens Armazenados & Consolidação de Pacote</h3>
+
+      <% if (itemsInWarehouse.length === 0) { %>
+        <p style="color:var(--muted);">Nenhum item parado no armazém no momento. Adicione um periférico acima!</p>
+      <% } else { %>
+        <form action="/conta/enviar-pacote" method="POST">
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--line); color:var(--muted);">
+                  <th style="padding:12px;">Enviar</th>
+                  <th style="padding:12px;">Item</th>
+                  <th style="padding:12px;">Peso</th>
+                  <th style="padding:12px;">Inspeção (QC)</th>
+                  <th style="padding:12px;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% itemsInWarehouse.forEach(item => { %>
+                  <tr style="border-bottom:1px solid var(--line);">
+                    <td style="padding:12px;"><input type="checkbox" name="itemIds" value="<%= item.id %>" checked style="width:18px; height:18px; accent-color:var(--primary);"></td>
+                    <td style="padding:12px;"><strong><%= item.itemName %></strong></td>
+                    <td style="padding:12px;"><%= item.weightGrams %> g</td>
+                    <td style="padding:12px; color:var(--muted);"><%= item.qcNotes %></td>
+                    <td style="padding:12px;"><span class="badge badge-warehouse"><%= item.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:20px; padding-top:20px; border-top:1px solid var(--line);">
+            <div class="auth-form">
+              <label for="serviceType">Modalidade de Entrega</label>
+              <select id="serviceType" name="serviceType" style="height:46px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; color:var(--text); padding:0 12px; font-family:var(--font);">
+                <option value="ASTERION Express (Sedex)">ASTERION Express (Sedex — 1 a 3 dias úteis)</option>
+                <option value="ASTERION Standard (PAC)">ASTERION Standard (PAC — 5 a 9 dias úteis)</option>
+              </select>
+            </div>
+            <div class="auth-form">
+              <label for="destinationAddress">Endereço Completo + CEP</label>
+              <input id="destinationAddress" name="destinationAddress" type="text" required placeholder="Rua Exemplo, 123 - Centro, CEP 96810-000">
+            </div>
+          </div>
+
+          <button class="button" type="submit" style="margin-top:18px;">Consolidar & Gerar Código de Rastreio →</button>
+        </form>
+      <% } %>
+    </div>
+
+    <!-- Histórico de Pacotes Despachados -->
+    <div class="account-card" style="max-width:none; margin-top:32px;">
+      <span class="eyebrow">04 / HISTÓRICO DE ENVIOS (RASTREAMENTO)</span>
+      <h3 style="margin:6px 0 16px; font-family:var(--display);">Meus Pacotes Despachados</h3>
+
+      <% if (shipments.length === 0) { %>
+        <p style="color:var(--muted);">Você ainda não despachou nenhum pacote.</p>
+      <% } else { %>
+        <div style="display:grid; gap:16px;">
+          <% shipments.forEach(s => { %>
+            <div style="padding:18px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                  <strong style="font-size:16px; color:var(--secondary); font-family:var(--display);"><%= s.trackingCode %></strong>
+                  <span class="badge <%= s.status === 'Entregue' ? 'badge-delivered' : 'badge-shipped' %>"><%= s.status %></span>
+                </div>
+                <div style="font-size:12px; color:var(--muted);">
+                  <%= s.serviceType %> • Peso: <strong><%= s.totalWeightGrams %>g</strong> • Frete: <strong>R$ <%= Number(s.shippingCost).toFixed(2) %></strong>
+                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+                  Destino: <%= s.destinationAddress %>
+                </div>
+                <div style="font-size:11px; color:var(--text); margin-top:6px;">
+                  Itens: <%= s.items.map(i => i.itemName).join(', ') %>
+                </div>
+              </div>
+              <a href="/rastreio?code=<%= s.trackingCode %>" class="button button-secondary button-small">Acompanhar Rastreio →</a>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
   </main>
+
   <%- include('../partials/footer') %>
 </body>
 </html>

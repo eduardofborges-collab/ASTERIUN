@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | ASTERION</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-line"></span>CATÁLOGO & ESTOQUE PRONTA-ENTREGA</span>
+        <h2>Hardware & <em>Periféricos.</em></h2>
+      </div>
+      <div class="section-note">
+        ENVIO DIRETO PARA SEU ARMAZÉM ASTERION<br>
+        INSPEÇÃO QC GRATUITA • CONSOLIDAÇÃO EXPRESSA
+      </div>
+    </div>
+
+    <div class="category-grid">
+      <% products.forEach((product, index) => { %>
+        <article class="category-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="category-number">0<%= index + 1 %> / <%= product.category.toUpperCase() %></span>
+              <span class="badge <%= product.stock > 0 ? 'badge-delivered' : 'badge-warehouse' %>">
+                <%= product.stock > 0 ? `${product.stock} em estoque` : 'Esgotado' %>
+              </span>
+            </div>
+
+            <h3 style="margin-top:16px;"><%= product.name %></h3>
+            <p style="margin-top:8px; line-height:1.6;"><%= product.description || 'Periférico de alta performance selecionado pela curadoria ASTERION.' %></p>
+          </div>
+
+          <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--line);">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;">
+              <div>
+                <span style="font-size:10px; color:var(--muted); display:block;">VALOR UNITÁRIO</span>
+                <strong style="font-size:22px; color:var(--primary); font-family:var(--display);">R$ <%= Number(product.price).toFixed(2) %></strong>
+              </div>
+              <div style="text-align:right;">
+                <span style="font-size:10px; color:var(--muted); display:block;">PESO ARMAZÉM</span>
+                <strong style="font-size:14px; color:var(--secondary);"><%= product.weightGrams %>g</strong>
+              </div>
+            </div>
+
+            <% if (product.stock > 0) { %>
+              <form action="/conta/comprar-estoque" method="POST">
+                <input type="hidden" name="productId" value="<%= product.id %>">
+                <button type="submit" class="button button-small" style="width:100%;">Enviar para Meu Armazém →</button>
+              </form>
+            <% } else { %>
+              <button type="button" class="button button-secondary button-small" disabled style="width:100%; opacity:0.5; cursor:not-allowed;">Indisponível no momento</button>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+
+    <!-- Banner de Redirecionamento estilo CSSBuy -->
+    <div class="account-card" style="max-width:none; margin-top:48px; border-top-color:var(--amber); display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+      <div>
+        <span class="eyebrow" style="color:var(--amber);">NÃO ACHOU A PEÇA QUE PROCURA?</span>
+        <h3 style="margin:6px 0; font-family:var(--display); font-size:22px;">Importe qualquer periférico ou placa por link direto.</h3>
+        <p style="margin:0; color:var(--muted); font-size:13px;">Cole o anúncio do AliExpress, Taobao ou loja internacional no seu painel e consolidamos junto com seus outros itens.</p>
+      </div>
+      <a href="/conta" class="button button-secondary">Importar por Link no Armazém →</a>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

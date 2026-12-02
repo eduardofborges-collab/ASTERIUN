@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | ASTERION</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="simple-page">
+    <div style="max-width:680px; margin:0 auto;">
+      <span class="eyebrow"><span class="eyebrow-line"></span>RASTREAMENTO EXPRESSO</span>
+      <h1>Rastrear <em>Encomenda.</em></h1>
+      <p style="color:var(--muted);">Digite o código de rastreio ASTERION (ex: AST-123456-BR) para acompanhar seu pacote em tempo real.</p>
+
+      <form action="/rastreio" method="GET" style="display:flex; gap:12px; margin:28px 0;">
+        <input type="text" name="code" value="<%= code %>" placeholder="AST-000000-BR" required
+          style="flex:1; height:50px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; color:var(--text); padding:0 16px; font-size:15px; text-transform:uppercase;">
+        <button class="button" type="submit">Buscar Pacote</button>
+      </form>
+
+      <% if (notFound) { %>
+        <div class="alert alert-error">Nenhuma encomenda encontrada com o código <strong><%= code %></strong>.</div>
+      <% } %>
+
+      <% if (shipment) { %>
+        <div class="account-card" style="max-width:none; border-top-color:var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span>Código de Rastreamento</span>
+              <strong style="font-size:22px; color:var(--secondary);"><%= shipment.trackingCode %></strong>
+            </div>
+            <span class="badge <%= shipment.status === 'Entregue' ? 'badge-delivered' : 'badge-shipped' %>"><%= shipment.status %></span>
+          </div>
+
+          <hr style="border:0; border-top:1px solid var(--line); width:100%; margin:12px 0;">
+
+          <span>Modalidade</span>
+          <strong><%= shipment.serviceType %></strong>
+
+          <span>Peso Total Consolidado</span>
+          <strong><%= shipment.totalWeightGrams %> gramas</strong>
+
+          <span>Endereço de Destino</span>
+          <strong><%= shipment.destinationAddress %></strong>
+
+          <span>Conteúdo do Pacote (<%= shipment.items.length %> itens)</span>
+          <ul style="margin:6px 0 0; padding-left:18px; color:var(--text);">
+            <% shipment.items.forEach(item => { %>
+              <li><%= item.itemName %> (<%= item.weightGrams %>g)</li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>
