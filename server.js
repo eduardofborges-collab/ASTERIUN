@@ -134,14 +134,14 @@ async function startServer() {
         await sequelize.authenticate();
         console.log('PostgreSQL conectado.');
 
-        await sequelize.sync({ alter: true });
+        await sequelize.sync();
         await seedInitialProducts();
 
         app.listen(PORT, () => {
             console.log(`ASTERION rodando em http://localhost:${PORT}`);
         });
     } catch (error) {
-        console.error('Falha ao iniciar aplicação:', error.message);
+        console.error('Falha ao iniciar aplicação:', error.errors || error);
         process.exit(1);
     }
 }
